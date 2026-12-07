@@ -1,0 +1,9 @@
+[package]
+name = "library"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rusqlite = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }

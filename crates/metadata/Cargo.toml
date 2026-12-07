@@ -1,0 +1,8 @@
+[package]
+name = "metadata"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lofty = { workspace = true }
+thiserror = { workspace = true }

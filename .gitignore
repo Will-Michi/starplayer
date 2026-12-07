@@ -1,0 +1,42 @@
+# Rust / Cargo
+/target/
+**/target/
+Cargo.lock.bak
+
+# Tauri (esquemas generados automáticamente)
+src-tauri/gen/
+
+# Node / Svelte / Vite
+node_modules/
+ui/node_modules/
+ui/dist/
+ui/.svelte-kit/
+ui/*.local
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Música y audio de prueba (no se suben a GitHub)
+*.mp3
+*.flac
+*.ogg
+*.wav
+*.m4a
+*.aac
+
+# Editores e IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

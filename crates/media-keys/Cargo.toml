@@ -1,0 +1,6 @@
+[package]
+name = "media-keys"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
