@@ -13,6 +13,7 @@
     "windows": [
       {
         "title": "StarPlayer",
+        "label": "main",
         "width": 960,
         "height": 600,
         "minWidth": 720,

@@ -112,6 +112,7 @@ fn main() {
     let tx = spawn_audio_thread();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(AppState { tx })
         .invoke_handler(tauri::generate_handler![
             play_file, pause, resume, seek, set_volume, status
