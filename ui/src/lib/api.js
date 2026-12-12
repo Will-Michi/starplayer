@@ -8,17 +8,10 @@ export const api = {
   resume: () => invoke("resume"),
   seek: (seconds) => invoke("seek", { seconds }),
   setVolume: (volume) => invoke("set_volume", { volume }),
+  scanFolder: (path) => invoke("scan_folder", { path }),
 
-  async pickAudioFile() {
-    const selected = await open({
-      multiple: false,
-      filters: [
-        {
-          name: "Audio",
-          extensions: ["mp3", "flac", "ogg", "wav", "m4a", "aac"],
-        },
-      ],
-    });
+  async pickFolder() {
+    const selected = await open({ directory: true, multiple: false });
     return typeof selected === "string" ? selected : null;
   },
 };

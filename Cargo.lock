@@ -1989,6 +1989,7 @@ dependencies = [
 name = "library"
 version = "0.1.0"
 dependencies = [
+ "metadata",
  "rusqlite",
  "serde",
  "thiserror 1.0.69",
@@ -3348,6 +3349,7 @@ name = "starplayer"
 version = "0.1.0"
 dependencies = [
  "audio-engine",
+ "library",
  "serde",
  "serde_json",
  "tauri",

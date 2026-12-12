@@ -108,6 +108,15 @@ fn status(state: State<AppState>) -> Result<PlaybackStatus, String> {
     })
 }
 
+#[tauri::command]
+async fn scan_folder(path: String) -> Result<Vec<library::Track>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        library::scan_folder(std::path::Path::new(&path)).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 fn main() {
     let tx = spawn_audio_thread();
 
@@ -115,7 +124,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState { tx })
         .invoke_handler(tauri::generate_handler![
-            play_file, pause, resume, seek, set_volume, status
+            play_file, pause, resume, seek, set_volume, status, scan_folder
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar StarPlayer");

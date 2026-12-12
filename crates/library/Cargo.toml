@@ -7,3 +7,4 @@ edition.workspace = true
 rusqlite = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
+metadata = { path = "../metadata" }

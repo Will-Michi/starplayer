@@ -4,52 +4,89 @@
   import SeekBar from "./lib/seekbar/SeekBar.svelte";
 
   let status = $state({ state: "stopped", position_secs: 0, duration_secs: null });
-  let trackName = $state("");
+  let tracks = $state([]); // { path, title, artist, album, duration_secs }
+  let index = $state(-1);
   let error = $state("");
   let timer;
+  let previousState = "stopped";
 
-  const title = $derived(trackName || "Abre una pista para empezar");
+  const current = $derived(index >= 0 ? tracks[index] : null);
+  const title = $derived(current?.title ?? "Abre una carpeta para empezar");
+  const artist = $derived(current?.artist ?? "");
+  const hasNext = $derived(index < tracks.length - 1);
 
   async function refresh() {
     try {
-      status = await api.status();
+      const next = await api.status();
+      const ended = previousState === "playing" && next.state === "stopped";
+      status = next;
+      previousState = next.state;
+
+      if (ended && index < tracks.length - 1) {
+        await playIndex(index + 1);
+      }
     } catch (e) {
       error = String(e);
     }
   }
 
-  async function openTrack() {
+  async function run(action) {
     error = "";
     try {
-      const path = await api.pickAudioFile();
-      if (!path) return;
-      await api.playFile(path);
-      trackName = path.split(/[\\/]/).pop().replace(/\.[^.]+$/, "");
-      await refresh();
+      await action();
     } catch (e) {
       error = String(e);
     }
+    await refresh();
   }
 
-  async function togglePlay() {
-    error = "";
-    try {
+  async function playIndex(i) {
+    if (i < 0 || i >= tracks.length) return;
+    index = i;
+    await api.playFile(tracks[i].path);
+    previousState = "playing";
+  }
+
+  function openFolder() {
+    return run(async () => {
+      const folder = await api.pickFolder();
+      if (!folder) return;
+
+      const files = await api.scanFolder(folder);
+      if (files.length === 0) {
+        error = "Esa carpeta no tiene archivos .mp3";
+        return;
+      }
+
+      tracks = files;
+      await playIndex(0);
+    });
+  }
+
+  function togglePlay() {
+    return run(async () => {
       if (status.state === "playing") await api.pause();
       else if (status.state === "paused") await api.resume();
-      await refresh();
-    } catch (e) {
-      error = String(e);
-    }
+      else if (index >= 0) await playIndex(index);
+    });
   }
 
-  async function seek(seconds) {
-    error = "";
-    try {
-      await api.seek(seconds);
-      await refresh();
-    } catch (e) {
-      error = String(e);
-    }
+  function next() {
+    return run(() => playIndex(index + 1));
+  }
+
+  function previous() {
+    return run(async () => {
+      if (status.position_secs > 3 || index <= 0) {
+        await api.seek(0);
+      } else {
+        await playIndex(index - 1);
+      }
+    });
+  }
+
+  function seek(seconds) {
+    return run(() => api.seek(seconds));
   }
 
   function fmt(secs) {
@@ -73,6 +110,10 @@
 
   <section class="panel">
     <p class="track">{title}</p>
+    <p class="counter">{artist}</p>
+    {#if tracks.length > 0}
+      <p class="counter">{index + 1} de {tracks.length}</p>
+    {/if}
 
     <SeekBar
       position={status.position_secs}
@@ -86,14 +127,16 @@
     </div>
 
     <div class="controls">
-      <button onclick={openTrack}>Abrir</button>
+      <button onclick={openFolder}>Abrir carpeta</button>
+      <button onclick={previous} disabled={index < 0}>Anterior</button>
       <button
         class="primary"
         onclick={togglePlay}
-        disabled={status.state === "stopped"}
+        disabled={index < 0}
       >
         {status.state === "playing" ? "Pausa" : "Reproducir"}
       </button>
+      <button onclick={next} disabled={!hasNext}>Siguiente</button>
     </div>
 
     {#if error}<p class="error">{error}</p>{/if}
@@ -129,11 +172,17 @@
   }
 
   .track {
-    margin: 0 0 1rem;
+    margin: 0;
     font-size: 1.05rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .counter {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--star-dim);
   }
 
   .times {
@@ -146,7 +195,8 @@
 
   .controls {
     display: flex;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     justify-content: center;
     margin-top: 1.5rem;
   }
@@ -157,7 +207,7 @@
     background: transparent;
     border: 1px solid var(--star-dim);
     border-radius: 999px;
-    padding: 0.5rem 1.4rem;
+    padding: 0.5rem 1.1rem;
     cursor: pointer;
   }
 
