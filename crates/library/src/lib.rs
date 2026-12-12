@@ -74,3 +74,8 @@ fn is_supported(path: &Path) -> bool {
         .map(|ext| SUPPORTED_EXTENSIONS.iter().any(|s| s.eq_ignore_ascii_case(ext)))
         .unwrap_or(false)
 }
+
+/// Portada de una pista como data URL, o None si el archivo no tiene.
+pub fn cover_data_url(path: &Path) -> Option<String> {
+    metadata::read_cover_data_url(path)
+}

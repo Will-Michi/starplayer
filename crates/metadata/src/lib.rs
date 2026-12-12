@@ -1,7 +1,9 @@
-//! Lectura de etiquetas (título, artista, álbum, duración) con lofty.
+//! Lectura de etiquetas (título, artista, álbum, duración) y portadas con lofty.
 
 use std::path::Path;
 
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use lofty::picture::PictureType;
 use lofty::prelude::*;
 use lofty::probe::Probe;
 
@@ -37,4 +39,24 @@ pub fn read_info(path: &Path) -> TrackInfo {
         album,
         duration_secs: Some(file.properties().duration().as_secs_f64()),
     }
+}
+
+/// Devuelve la portada del archivo como data URL (`data:image/jpeg;base64,...`).
+/// Prefiere la portada frontal; si no hay, usa la primera imagen. None si no tiene.
+pub fn read_cover_data_url(path: &Path) -> Option<String> {
+    let file = Probe::open(path).ok()?.read().ok()?;
+    let tag = file.primary_tag().or_else(|| file.first_tag())?;
+
+    let pictures = tag.pictures();
+    let picture = pictures
+        .iter()
+        .find(|p| p.pic_type() == PictureType::CoverFront)
+        .or_else(|| pictures.first())?;
+
+    let mime = picture
+        .mime_type()
+        .map(|m| m.as_str())
+        .unwrap_or("image/jpeg");
+
+    Some(format!("data:{};base64,{}", mime, STANDARD.encode(picture.data())))
 }

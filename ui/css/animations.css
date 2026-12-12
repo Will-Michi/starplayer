@@ -1,0 +1,196 @@
+/* ==========================================================================
+   ANIMATIONS.CSS
+   Todos los @keyframes y las reglas de movimiento del proyecto.
+   Dejar aquí las animaciones permite desactivarlas o afinarlas sin tocar
+   el resto de componentes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Rotaciones y órbitas
+   -------------------------------------------------------------------------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes moon-orbit {
+  from { transform: rotate(0deg) translateX(24px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(24px) rotate(-360deg); }
+}
+
+@keyframes ring-tilt {
+  0%, 100% { transform: rotate(-19deg) scaleY(1); }
+  50%      { transform: rotate(-23deg) scaleY(.86); }
+}
+
+@keyframes planet-breathe {
+  0%, 100% { box-shadow: inset -7px -6px 14px rgba(0, 0, 0, .65), 0 0 18px var(--glow); }
+  50%      { box-shadow: inset -7px -6px 14px rgba(0, 0, 0, .65), 0 0 28px var(--glow), 0 0 46px color-mix(in srgb, var(--accent) 25%, transparent); }
+}
+
+/* --------------------------------------------------------------------------
+   Estrellas y brillos
+   -------------------------------------------------------------------------- */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  45%      { opacity: .35; transform: scale(.72); }
+  70%      { opacity: .9; transform: scale(1.12); }
+}
+
+/* --------------------------------------------------------------------------
+   Ecualizador
+   -------------------------------------------------------------------------- */
+@keyframes eq-bounce {
+  0%, 100% { height: 30%; }
+  50%      { height: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   Botón de reproducción
+   -------------------------------------------------------------------------- */
+@keyframes pulse-ring {
+  0%   { transform: scale(.82); opacity: .85; }
+  70%  { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes play-breathe {
+  0%, 100% { box-shadow: 0 10px 24px -8px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -10px 16px -10px rgba(0, 0, 0, .55); }
+  50%      { box-shadow: 0 10px 34px -6px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -10px 16px -10px rgba(0, 0, 0, .55); }
+}
+
+/* --------------------------------------------------------------------------
+   Cometa y chispas del progreso
+   -------------------------------------------------------------------------- */
+@keyframes comet-halo {
+  0%   { transform: scale(.55); opacity: .8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes spark-fly {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0px), var(--dy, -14px)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* destello de polvo: punto luminoso */
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px var(--accent-2), 0 0 12px var(--glow);
+  animation: spark-fly .9s var(--ease-out) forwards;
+  will-change: transform, opacity;
+}
+
+/* destello de estrella: destello de 4 puntas que además gira */
+.spark--star {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 0;
+  background: var(--accent-2);
+  box-shadow: none;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 3px var(--accent-2));
+  animation: spark-fly-star 1s var(--ease-out) forwards;
+}
+
+@keyframes spark-fly-star {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0px), var(--dy, -18px)) scale(0) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Entrada de las filas
+   -------------------------------------------------------------------------- */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Nebulosas del fondo
+   -------------------------------------------------------------------------- */
+@keyframes nebula-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-4vw, 3vw, 0) scale(1.12); }
+}
+
+@keyframes nebula-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to   { transform: translate3d(5vw, -3vw, 0) scale(.94); }
+}
+
+@keyframes nebula-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(.95); }
+  to   { transform: translate3d(-3vw, -4vw, 0) scale(1.1); }
+}
+
+/* --------------------------------------------------------------------------
+   Accesibilidad: respeta la preferencia de menos movimiento
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+
+  .row {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Cambio de canción
+   -------------------------------------------------------------------------- */
+@keyframes title-swap {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes art-swap {
+  0% {
+    transform: scale(.9) rotate(-4deg);
+    filter: brightness(1.8) saturate(1.4);
+  }
+  60% {
+    transform: scale(1.04) rotate(0deg);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}

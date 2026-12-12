@@ -1,0 +1,901 @@
+/* ==========================================================================
+   COMPONENTS.CSS
+   Piezas con identidad propia: planeta del logo, navegación, buscador,
+   lista de canciones, portada del reproductor, controles y barras.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Logo / planeta
+   -------------------------------------------------------------------------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px;
+  flex: none;
+}
+
+.planet {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.planet__sphere {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, var(--accent-2) 0%, var(--accent) 42%, #0a1230 100%);
+  box-shadow:
+    inset -7px -6px 14px rgba(0, 0, 0, .65),
+    0 0 18px var(--glow);
+  animation: planet-breathe 6s ease-in-out infinite;
+}
+
+.planet__ring {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 15px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent-2) 65%, transparent);
+  box-shadow: 0 0 10px var(--glow);
+  transform: rotate(-19deg);
+  z-index: 1;
+  animation: ring-tilt 9s ease-in-out infinite;
+}
+
+.planet__orbit {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  animation: spin 14s linear infinite;
+  z-index: 2;
+}
+
+.planet__moon {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 8px var(--accent-2);
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand__name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: var(--title-glow);
+}
+
+.brand__tag {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. Navegación
+   -------------------------------------------------------------------------- */
+.nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.nav__item .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.nav__item:hover {
+  color: var(--text);
+  background: var(--hover);
+  transform: translateX(2px);
+}
+
+.nav__item.is-active {
+  color: var(--text);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), transparent 88%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.nav__item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 2.5px;
+  border-radius: 3px;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.nav__item.is-active .icon {
+  color: var(--accent-2);
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+/* --------------------------------------------------------------------------
+   3. Selector de tema (oscuro / claro)
+   -------------------------------------------------------------------------- */
+.sidebar__label {
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.theme-switch {
+  display: flex;
+  gap: 4px;
+  margin: 0 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel-solid) 55%, transparent);
+}
+
+.theme-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.theme-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.theme-btn:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.theme-btn:active {
+  transform: scale(.97);
+}
+
+.theme-btn.is-active {
+  color: #fff;
+  background: linear-gradient(140deg, var(--accent-2), var(--accent) 75%);
+  box-shadow: 0 4px 16px -4px var(--glow);
+}
+
+/* --------------------------------------------------------------------------
+   4. Cabecera y buscador
+   -------------------------------------------------------------------------- */
+.topbar__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--text);
+  text-shadow: var(--title-glow);
+}
+
+.topbar__title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow:
+    0 0 10px var(--accent-2),
+    0 0 26px var(--glow);
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+
+.topbar__meta {
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(320px, 34vw);
+  flex: none;
+}
+
+.search__icon {
+  position: absolute;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color var(--dur) var(--ease-out);
+}
+
+.search__input {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px 0 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--hover);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
+    width var(--dur) var(--ease-out);
+}
+
+.search__input::placeholder {
+  color: var(--muted);
+}
+
+.search__input:focus {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--hover) 60%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 0 26px var(--glow);
+}
+
+.search__input:focus ~ .search__icon,
+.search:focus-within .search__icon {
+  color: var(--accent-2);
+}
+
+.search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Lista de canciones
+   -------------------------------------------------------------------------- */
+.list__head {
+  flex: none;
+  height: 38px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.cell-time,
+.cell-time span {
+  text-align: right;
+}
+
+.row {
+  position: relative;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  animation: row-in var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+/* la fila usa la misma rejilla que la cabecera */
+.row.grid-row {
+  display: grid;
+}
+
+/* línea divisoria entre filas */
+.row::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+  pointer-events: none;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row__index {
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover .row__index {
+  color: var(--accent-2);
+}
+
+.row__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: .005em;
+  transition: transform var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+
+.row__title > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* pequeña estrella que aparece al pasar el cursor */
+.row__star {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 8px var(--accent-2);
+  opacity: 0;
+  transform: scale(.2) rotate(45deg);
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.row:hover .row__star,
+.row.is-playing .row__star {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.row:hover .row__title {
+  transform: translateX(3px);
+}
+
+.row__artist,
+.row__album {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.row__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  text-align: right;
+  color: var(--muted);
+}
+
+.row__more {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover .row__more,
+.row__more:focus-visible {
+  opacity: 1;
+}
+
+.row__more:hover {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--text);
+}
+
+/* fila en reproducción */
+.row.is-playing {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%);
+  color: var(--text);
+}
+
+/* mensaje del buscador cuando no hay coincidencias */
+.list__empty {
+  padding: 34px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  margin-top: 12px;
+}
+
+.row.is-playing::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  border-radius: 3px;
+  background: var(--accent-2);
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.row.is-playing::after {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+}
+
+.row.is-playing .row__title {
+  color: var(--accent-2);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.row.is-playing .row__index {
+  display: none;
+}
+
+/* ecualizador que sustituye al número de la fila */
+.eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 15px;
+}
+
+.row.is-playing .eq {
+  display: flex;
+}
+
+.eq span {
+  width: 3px;
+  height: 30%;
+  border-radius: 2px;
+  background: var(--accent-2);
+  box-shadow: 0 0 6px var(--glow);
+  animation: eq-bounce 1s ease-in-out infinite;
+}
+
+.eq span:nth-child(1) { animation-duration: .92s; animation-delay: -.2s; }
+.eq span:nth-child(2) { animation-duration: .74s; animation-delay: -.5s; }
+.eq span:nth-child(3) { animation-duration: 1.08s; animation-delay: -.1s; }
+.eq span:nth-child(4) { animation-duration: .84s; animation-delay: -.35s; }
+
+.player:not(.is-playing) .eq span {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+   6. Portada del reproductor
+   -------------------------------------------------------------------------- */
+.art {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  flex: none;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(255, 255, 255, .85) 0%, transparent 16%),
+    radial-gradient(circle at 22% 84%, var(--art-b, #7b3dff) 0%, transparent 62%),
+    radial-gradient(circle at 62% 42%, var(--art-a, #2b4dff) 0%, transparent 74%),
+    #070c1e;
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, .7),
+    0 0 0 1px var(--line),
+    0 0 26px -6px var(--glow);
+}
+
+/* anillo orbital girando sobre la portada */
+.art__ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, .34);
+  animation: spin 16s linear infinite;
+}
+
+.art__star {
+  position: absolute;
+  top: 13px;
+  right: 15px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff, 0 0 18px var(--accent-2);
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+.art__moon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 6px var(--accent-2);
+  animation: moon-orbit 9s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+/* --------------------------------------------------------------------------
+   7. Metadatos de la canción
+   -------------------------------------------------------------------------- */
+.player__title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--title-glow);
+}
+
+.player__subtitle {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   8. Controles
+   -------------------------------------------------------------------------- */
+.btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.btn:hover {
+  color: var(--text);
+  background: var(--hover);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(.96);
+}
+
+.btn--ghost.is-on {
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.btn--play {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  color: #fff;
+  background: linear-gradient(148deg, var(--accent-2), var(--accent) 62%, color-mix(in srgb, var(--accent) 60%, #000));
+  box-shadow:
+    0 10px 24px -8px var(--glow),
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    inset 0 -10px 16px -10px rgba(0, 0, 0, .55);
+}
+
+.btn--play:hover {
+  color: #fff;
+  background: linear-gradient(148deg, var(--accent-2), var(--accent) 62%, color-mix(in srgb, var(--accent) 60%, #000));
+  transform: translateY(-1px) scale(1.03);
+  box-shadow:
+    0 14px 30px -8px var(--glow),
+    inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.btn--play .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* anillo pulsante mientras suena */
+.btn--play::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent);
+  opacity: 0;
+}
+
+.player.is-playing .btn--play::before {
+  animation: pulse-ring 2.6s ease-out infinite;
+}
+
+.player.is-playing .btn--play {
+  animation: play-breathe 4.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   9. Barra de progreso: la canción es un cometa
+   Lo reproducido es la cola (tenue atrás, incandescente junto a la cabeza)
+   y el puntero es la cabeza brillante que suelta destellos.
+   -------------------------------------------------------------------------- */
+.time {
+  flex: none;
+  min-width: 38px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+
+.time--right {
+  text-align: right;
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.progress__track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--line-strong) 55%, transparent);
+}
+
+.progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  /* dos capas: resto de la cola (tenue, todo el ancho) + núcleo incandescente
+     de 260px anclado a la derecha, siempre pegado a la cabeza del cometa */
+  background-image:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      color-mix(in srgb, var(--accent) 38%, transparent)),
+    linear-gradient(90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--accent) 78%, transparent) 58%,
+      var(--accent-2) 100%);
+  background-size:
+    100% 100%,
+    260px 100%;
+  background-position:
+    0 0,
+    right center;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 14px -3px var(--glow);
+}
+
+.progress__sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.progress__comet {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 6px 1px #fff,
+    0 0 14px 4px var(--accent-2),
+    0 0 34px 10px var(--glow);
+  pointer-events: none;
+}
+
+/* estela del cometa */
+.progress__comet::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 110px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 60%, transparent) 65%, var(--accent-2));
+  filter: blur(.6px);
+  opacity: .85;
+}
+
+.progress__comet::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 50%, transparent);
+  animation: comet-halo 2.4s ease-out infinite;
+}
+
+.progress.is-scrubbing .progress__comet {
+  transform: scale(1.5);
+}
+
+/* --------------------------------------------------------------------------
+   10. Volumen
+   -------------------------------------------------------------------------- */
+.volume {
+  --vol: 72%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 92px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg,
+    var(--accent) 0%,
+    var(--accent-2) var(--vol),
+    color-mix(in srgb, var(--line-strong) 55%, transparent) var(--vol),
+    color-mix(in srgb, var(--line-strong) 55%, transparent) 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0 8px var(--accent-2), 0 0 16px var(--glow);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.volume::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+.volume::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px var(--accent-2), 0 0 16px var(--glow);
+}
+
+/* --------------------------------------------------------------------------
+   11. Toast
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--player-h) + 26px);
+  z-index: 20;
+  transform: translate(-50%, 12px);
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Ajustes de contraste para el tema claro
+   El morado claro del tema oscuro pierde legibilidad sobre fondo blanco,
+   así que aquí se usa el acento más oscuro y se quitan los brillos.
+   -------------------------------------------------------------------------- */
+html[data-theme="claro"] .brand__name,
+html[data-theme="claro"] .topbar__title,
+html[data-theme="claro"] .player__title {
+  text-shadow: none;
+}
+
+html[data-theme="claro"] .row.is-playing .row__title {
+  color: var(--accent);
+  text-shadow: none;
+}
+
+html[data-theme="claro"] .eq span {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--glow);
+}
+
+html[data-theme="claro"] .nav__item.is-active .icon,
+html[data-theme="claro"] .row:hover .row__index {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Transición al cambiar de canción
+   -------------------------------------------------------------------------- */
+.player__title.is-swapping {
+  animation: title-swap .55s var(--ease-out);
+}
+
+.art.is-swapping {
+  animation: art-swap .65s var(--ease-out);
+}

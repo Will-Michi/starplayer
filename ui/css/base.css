@@ -1,0 +1,226 @@
+/* ==========================================================================
+   BASE.CSS
+   Reset, fondo astronómico (nebulosas + horizonte del planeta), tipografía
+   global, scrollbars, foco y accesibilidad.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 720px at 78% -12%, var(--nebula-b), transparent 62%),
+    radial-gradient(900px 620px at 6% 106%, var(--nebula-a), transparent 64%),
+    linear-gradient(158deg, var(--bg-1), var(--bg-0) 58%);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input {
+  font: inherit;
+}
+
+svg {
+  display: block;
+}
+
+/* Sprite oculto de iconos */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Iconos: trazo por defecto; .icon--fill los rellena */
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.icon--fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* --------------------------------------------------------------------------
+   Capas del cielo
+   -------------------------------------------------------------------------- */
+.starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Constelaciones por encima del vidrio: parecen flotar delante de los
+   paneles sin tapar el contenido (mezcla aditiva sobre fondo oscuro). */
+.constellations {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* En el tema claro se tiñe en lugar de iluminar, para no lavar el fondo */
+html[data-theme="claro"] .constellations {
+  mix-blend-mode: multiply;
+}
+
+.nebula {
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: .9;
+  will-change: transform;
+}
+
+.nebula--a {
+  width: 46vw;
+  height: 46vw;
+  top: -18vw;
+  right: -10vw;
+  background: radial-gradient(circle at 50% 50%, var(--nebula-b), transparent 70%);
+  animation: nebula-drift-a 26s ease-in-out infinite alternate;
+}
+
+.nebula--b {
+  width: 40vw;
+  height: 40vw;
+  bottom: -16vw;
+  left: -12vw;
+  background: radial-gradient(circle at 50% 50%, var(--nebula-a), transparent 70%);
+  animation: nebula-drift-b 32s ease-in-out infinite alternate;
+}
+
+.nebula--c {
+  width: 26vw;
+  height: 26vw;
+  top: 42%;
+  left: 46%;
+  background: radial-gradient(circle at 50% 50%, var(--nebula-c), transparent 70%);
+  animation: nebula-drift-c 24s ease-in-out infinite alternate;
+}
+
+/* Horizonte de planeta asomando abajo a la izquierda */
+.horizon {
+  position: fixed;
+  left: -14vw;
+  bottom: -46vw;
+  width: 70vw;
+  height: 70vw;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 4%, var(--horizon-1), transparent 26%),
+    radial-gradient(circle at 50% 30%, var(--horizon-2) 62%, var(--bg-0) 63%);
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, .18),
+    0 -18px 60px -10px var(--glow);
+  pointer-events: none;
+  opacity: .9;
+}
+
+html[data-theme="claro"] .horizon {
+  opacity: .5;
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, .8),
+    0 -18px 60px -10px var(--glow);
+}
+
+/* --------------------------------------------------------------------------
+   Scrollbars
+   -------------------------------------------------------------------------- */
+.list__body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.list__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.list__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list__body::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.list__body::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Utilidades */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
