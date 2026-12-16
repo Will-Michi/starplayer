@@ -194,3 +194,26 @@
     filter: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Pausa de animaciones CSS cuando la ventana está en segundo plano
+   -------------------------------------------------------------------------- */
+html.is-background *,
+html.is-background *::before,
+html.is-background *::after {
+  animation-play-state: paused !important;
+}
+
+/* Modo ahorro: sin decoraciones animadas */
+html[data-perf="ahorro"] .nebula,
+html[data-perf="ahorro"] .horizon {
+  display: none;
+}
+
+html[data-perf="ahorro"] .planet__orbit,
+html[data-perf="ahorro"] .art__ring,
+html[data-perf="ahorro"] .eq span,
+html[data-perf="ahorro"] .btn--play::before,
+html[data-perf="ahorro"].player.is-playing .btn--play {
+  animation: none !important;
+}

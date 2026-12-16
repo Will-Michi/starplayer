@@ -37,6 +37,12 @@
     cover: function (path) {
       return invoke('get_cover', { path: path });
     },
+    getSettings: function () {
+      return invoke('get_settings');
+    },
+    saveSettings: function (settings) {
+      return invoke('save_settings', { settings: settings });
+    },
 
     /** Abre el diálogo nativo para elegir una carpeta. Devuelve la ruta o null. */
     pickFolder: async function () {

@@ -6,6 +6,7 @@ members = [
     "crates/metadata",
     "crates/playlists",
     "crates/media-keys",
+    "crates/settings",
     "src-tauri",
 ]
 

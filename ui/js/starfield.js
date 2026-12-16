@@ -113,6 +113,8 @@
   let lastTime = 0;
   let elapsed = 0;
   let nextMeteorIn = 2600;
+  const FRAME_MS = 1000 / 30;  // 30 fps: suficiente para un fondo decorativo
+  let lastDraw = 0;
 
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                          */
@@ -404,7 +406,20 @@
   function frame(now) {
     if (!running) return;
 
+    // En segundo plano o en modo ahorro, el bucle se detiene del todo.
+    // A.starfield.start() lo vuelve a encender al regresar.
+    if (A.isIdle && A.isIdle()) {
+      rafId = null;
+      return;
+    }
+
+    if (now - lastDraw < FRAME_MS) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
     const dt = Math.min((now - lastTime) / 1000 || 0, 0.1);
+    lastDraw = now;
     lastTime = now;
     elapsed += dt;
 

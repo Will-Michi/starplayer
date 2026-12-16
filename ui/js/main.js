@@ -1,6 +1,6 @@
 /* ==========================================================================
    MAIN.JS
-   Punto de entrada: levanta el cielo, la interfaz y el reproductor simulado.
+   Punto de entrada: carga la configuración y después levanta la interfaz.
    ========================================================================== */
 
 (function () {
@@ -8,7 +8,8 @@
 
   const A = window.StarPlayer;
 
-  function boot() {
+  async function boot() {
+    if (A.settings) await A.settings.load();
     if (A.ui) A.ui.init();
     if (A.player) A.player.init();
   }

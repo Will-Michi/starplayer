@@ -54,7 +54,10 @@
   let base = { pos: 0, at: 0 };
   let lastBeat = 0;
   let lastAriaSecond = -1;
+  let lastDraw = 0;
+  let loopOn = false;
   const BEAT_MS = 560;
+  const FRAME_MS = 1000 / 30;   // 30 fps para el cometa
   const coverCache = new Map();
   let coverToken = 0;
 
@@ -257,10 +260,22 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Bucle visual: mueve el cometa a 60 fps                              */
+  /* Bucle visual: mueve el cometa a 30 fps y se detiene en segundo plano */
   /* ------------------------------------------------------------------ */
 
   function frame(now) {
+    // En segundo plano el bucle se detiene; resume() lo vuelve a encender
+    if (A.isBackground && A.isBackground()) {
+      loopOn = false;
+      return;
+    }
+
+    if (now - lastDraw < FRAME_MS) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+
     const dur = state.duration;
     let pos = state.scrubbing ? state.scrubValue : currentPosition(now);
     if (dur > 0) pos = Math.min(pos, dur);
@@ -282,6 +297,12 @@
       if (Math.random() < 0.25) window.setTimeout(() => spawnSpark(pct), 90);
     }
 
+    requestAnimationFrame(frame);
+  }
+
+  function startLoop() {
+    if (loopOn) return;
+    loopOn = true;
     requestAnimationFrame(frame);
   }
 
@@ -413,6 +434,7 @@
     }
   }
 
+  /** Carga una carpeta y reproduce la primera pista. */
   async function openFolder() {
     try {
       const folder = await A.backend.pickFolder();
@@ -427,13 +449,34 @@
       state.tracks = tracks;
       renderList();
       renderLibraryMeta();
+      A.settings.update({ last_folder: folder });
       await playIndex(0);
     } catch (e) {
       fail(e);
     }
   }
 
-  function setVolume(value) {
+  /** Vuelve a cargar la última carpeta sin empezar a reproducir. */
+  async function restoreLastFolder(folder) {
+    try {
+      const tracks = await A.backend.scanFolder(folder);
+      if (!tracks.length) return;
+
+      state.tracks = tracks;
+      renderList();
+      renderLibraryMeta();
+
+      state.index = 0;
+      state.duration = tracks[0].duration_secs || 0;
+      renderNowPlaying();
+      renderControls();
+      showCover(tracks[0]);
+    } catch (e) {
+      A.toast('No se pudo volver a cargar la última carpeta');
+    }
+  }
+
+  function setVolume(value, save) {
     const v = Math.max(0, Math.min(100, Math.round(value)));
     els.volume.value = String(v);
     els.volume.style.setProperty('--vol', v + '%');
@@ -445,6 +488,7 @@
     els.volumeBtn.setAttribute('aria-label', state.muted ? 'Activar sonido' : 'Silenciar');
 
     A.backend.setVolume(v / 100).catch(fail);
+    if (save !== false) A.settings.update({ volume: v });
   }
 
   /* ------------------------------------------------------------------ */
@@ -483,12 +527,14 @@
     els.shuffle.addEventListener('click', () => {
       state.shuffle = !state.shuffle;
       renderControls();
+      A.settings.update({ shuffle: state.shuffle });
       A.toast(state.shuffle ? 'Reproducción aleatoria activada' : 'Reproducción aleatoria desactivada');
     });
 
     els.repeat.addEventListener('click', () => {
       state.repeat = !state.repeat;
       renderControls();
+      A.settings.update({ repeat: state.repeat });
       A.toast(state.repeat ? 'Repetir canción activado' : 'Repetir canción desactivado');
     });
 
@@ -558,15 +604,23 @@
   /* ------------------------------------------------------------------ */
 
   function init() {
+    const s = A.settings.get();
+
     bindControls();
-    setVolume(72);
+    state.shuffle = s.shuffle;
+    state.repeat = s.repeat;
+    state.lastVolume = s.volume || 72;
+    setVolume(s.volume, false);
+
     renderNowPlaying();
     renderControls();
     renderLibraryMeta();
 
     setInterval(sync, 200);
     sync();
-    requestAnimationFrame(frame);
+    startLoop();
+
+    if (s.last_folder) restoreLastFolder(s.last_folder);
   }
 
   A.player = {
@@ -574,6 +628,7 @@
     next: next,
     previous: previous,
     toggle: togglePlay,
-    openFolder: openFolder
+    openFolder: openFolder,
+    resume: startLoop
   };
 })();

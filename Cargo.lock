@@ -3235,6 +3235,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "settings"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sha2"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3359,6 +3367,7 @@ dependencies = [
  "library",
  "serde",
  "serde_json",
+ "settings",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

@@ -39,50 +39,25 @@
   /* Temas                                                               */
   /* ------------------------------------------------------------------ */
 
-  function setTheme(theme) {
-    if (!['oscuro', 'claro'].includes(theme)) return;
-
-    els.html.setAttribute('data-theme', theme);
-
+  function markActiveTheme(theme) {
     els.orbs.forEach(function (orb) {
       const active = orb.getAttribute('data-theme-option') === theme;
       orb.classList.toggle('is-active', active);
       orb.setAttribute('aria-pressed', String(active));
     });
+  }
 
-    // el cielo del canvas toma los colores del tema activo
-    if (A.starfield && A.starfield.refreshTheme) {
-      A.starfield.refreshTheme();
-    }
+  function setTheme(theme) {
+    if (!['oscuro', 'claro'].includes(theme)) return;
+    A.settings.update({ theme: theme });
+    markActiveTheme(theme);
 
     const names = { oscuro: 'Modo oscuro', claro: 'Modo claro' };
     A.toast('Tema: ' + names[theme]);
-
-    try {
-      localStorage.setItem('StarPlayer-theme', theme);
-    } catch (err) {
-      /* almacenamiento no disponible: se ignora */
-    }
-  }
-
-  function restoreTheme() {
-    let saved = null;
-    try {
-      saved = localStorage.getItem('StarPlayer-theme');
-    } catch (err) {
-      saved = null;
-    }
-    if (saved) {
-      els.html.setAttribute('data-theme', saved);
-      els.orbs.forEach(function (orb) {
-        const active = orb.getAttribute('data-theme-option') === saved;
-        orb.classList.toggle('is-active', active);
-      });
-    }
   }
 
   function initTheme() {
-    restoreTheme();
+    markActiveTheme(A.settings.get().theme);
     els.orbs.forEach(function (orb) {
       orb.addEventListener('click', function () {
         setTheme(orb.getAttribute('data-theme-option'));

@@ -6,10 +6,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::sync::mpsc::{self, Sender};
+use std::sync::Mutex;
 
 use audio_engine::{AudioEngine, PlaybackState};
 use serde::Serialize;
-use tauri::State;
+use settings::{Settings, SettingsStore};
+use tauri::{Manager, State};
 
 // Trabajo que se ejecuta dentro del hilo de audio.
 type Job = Box<dyn FnOnce(&mut Option<AudioEngine>) + Send>;
@@ -17,6 +19,8 @@ type Job = Box<dyn FnOnce(&mut Option<AudioEngine>) + Send>;
 struct AppState {
     tx: Sender<Job>,
 }
+
+struct SettingsState(Mutex<SettingsStore>);
 
 #[derive(Serialize)]
 struct PlaybackStatus {
@@ -126,14 +130,42 @@ async fn get_cover(path: String) -> Result<Option<String>, String> {
     .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn get_settings(state: State<SettingsState>) -> Result<Settings, String> {
+    let store = state.0.lock().map_err(|e| e.to_string())?;
+    Ok(store.data.clone())
+}
+
+#[tauri::command]
+fn save_settings(settings: Settings, state: State<SettingsState>) -> Result<(), String> {
+    let mut store = state.0.lock().map_err(|e| e.to_string())?;
+    store.data = settings.sanitized();
+    store.save().map_err(|e| e.to_string())
+}
+
 fn main() {
     let tx = spawn_audio_thread();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let dir = app.path().app_config_dir()?;
+            let store = SettingsStore::load(dir.join("settings.json"));
+            app.manage(SettingsState(Mutex::new(store)));
+            Ok(())
+        })
         .manage(AppState { tx })
         .invoke_handler(tauri::generate_handler![
-            play_file, pause, resume, seek, set_volume, status, scan_folder, get_cover
+            play_file,
+            pause,
+            resume,
+            seek,
+            set_volume,
+            status,
+            scan_folder,
+            get_cover,
+            get_settings,
+            save_settings
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar StarPlayer");
